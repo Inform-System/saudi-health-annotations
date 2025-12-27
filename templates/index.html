@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصّة وسم مراجعات تطبيقات الصحة - السعودية</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f8f9fa; padding: 20px; }
+        .container { max-width: 960px; margin: auto; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #0d6efd; }
+        .review { background: #f0f8ff; padding: 30px; border-radius: 15px; margin: 30px 0; font-size: 1.5rem; line-height: 1.8; border: 2px solid #ddd; }
+        .form-group { margin: 25px 0; text-align: right; }
+        label { font-weight: bold; font-size: 1.3rem; display: block; margin-bottom: 10px; }
+        select, input[type="text"] { width: 100%; padding: 14px; font-size: 1.2rem; border-radius: 10px; border: 1px solid #ccc; }
+        button { padding: 16px 40px; font-size: 1.4rem; margin: 10px; border: none; border-radius: 12px; cursor: pointer; }
+        #status { margin-top: 20px; font-size: 1.3rem; text-align: center; min-height: 50px; }
+        .main-button { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; font-size: 1.6rem; padding: 20px 50px; box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3); transition: transform 0.2s; }
+        .main-button:hover { transform: scale(1.05); }
+        .main-button:active { transform: scale(0.98); }
+
+        /* Progress Bar Styles */
+        .progress-container {
+            background: #fff;
+            padding: 20px;
+            border: 2px solid #0d6efd;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+        .progress-header {
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .progress-bar-wrapper {
+            width: 100%;
+            height: 40px;
+            background: #e9ecef;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0d6efd 0%, #0dcaf0 100%);
+            border-radius: 20px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .progress-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+        .progress-stat {
+            text-align: center;
+        }
+        .progress-stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .progress-stat-label {
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>منصّة وسم مراجعات تطبيقات الصحة - السعودية</h1>
+    <p style="text-align:center; font-size:1.4rem;">كل <strong>20 تقييم</strong> = <strong style="color:green">1 دولار</strong></p>
+
+    <!-- Global Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-header">
+            <strong>تقدم المشروع الإجمالي</strong>
+        </div>
+        <div class="progress-bar-wrapper">
+            <div class="progress-bar-fill" id="progress-bar" style="width: 0%;">
+                <span id="progress-percentage">0%</span>
+            </div>
+        </div>
+        <div class="progress-stats">
+            <div class="progress-stat">
+                <div class="progress-stat-value" id="stat-total">---</div>
+                <div class="progress-stat-label">إجمالي التقييمات</div>
+            </div>
+            <div class="progress-stat">
+                <div class="progress-stat-value" id="stat-annotated" style="color: #28a745;">---</div>
+                <div class="progress-stat-label">تم تسميتها</div>
+            </div>
+            <div class="progress-stat">
+                <div class="progress-stat-value" id="stat-remaining" style="color: #dc3545;">---</div>
+                <div class="progress-stat-label">المتبقية</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal Counter -->
+    <div id="counter-box" style="background:#e7f3ff; padding:25px; border:2px solid #0d6efd; border-radius:15px; text-align:center; font-size:1.8rem; margin-bottom:30px;">
+        <strong id="counter-text">جاري تحميل تقدمك...</strong>
+    </div>
+
+    <div style="text-align:left; margin-bottom:20px;">
+        <a href="/logout" style="margin-right:20px; color:#dc3545; text-decoration:underline;">تسجيل الخروج</a>
+    </div>
+
+    <div class="form-group">
+        <label>اسمك أو معرف الدفع (مثل PayPal أو STC Pay):</label>
+        <input type="text" id="annotator" placeholder="اكتب اسمك هنا" autocomplete="off">
+    </div>
+
+    <div class="review" id="review-text">جاري تحميل أول تقييم...</div>
+
+    <div class="form-group">
+        <label>1. المشاعر (Sentiment)</label>
+        <select id="sentiment">
+            <option value="">اختر...</option>
+            <option value="positive">إيجابي</option>
+            <option value="neutral">محايد</option>
+            <option value="negative">سلبي</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>2. تحديد اللهجة السعودية (Dialect)</label>
+        <select id="dialect">
+            <option value="">اختر...</option>
+            <option value="حجازية">حجازية</option>
+            <option value="نجدية">نجدية</option>
+            <option value="جنوبية">جنوبية</option>
+            <option value="شمالية">شمالية</option>
+            <option value="شرقاوية">شرقاوية</option>
+            <option value="فصحى مطوّرة (MSA)">فصحى مطوّرة (MSA)</option>
+            <option value="عربية عامّة غير محددة اللهجة">عربية عامّة غير محددة اللهجة</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>3. الموضوع الرئيسي (Topic)</label>
+        <select id="topic">
+            <option value="">اختر الموضوع الأنسب...</option>
+            <option value="رضا عالي / ثناء إيجابي">رضا عالي / ثناء إيجابي</option>
+            <option value="المشاكل التقنية في التطبيق">المشاكل التقنية في التطبيق</option>
+            <option value="التعليقات الغاضبة / الانفعالية">التعليقات الغاضبة / الانفعالية</option>
+            <option value="طلبات تحسين وأعطال بسيطة">طلبات تحسين وأعطال بسيطة</option>
+            <option value="سلوك الموظفين والاطباء أو خدمات العملاء">سلوك الموظفين والاطباء أو خدمات العملاء</option>
+            <option value="المدفوعات وبطاقات الخصومات الطبية">المدفوعات وبطاقات الخصومات الطبية</option>
+            <option value="مشاكل المحتوى والخدمات الطبية">مشاكل المحتوى والخدمات الطبية</option>
+            <option value="مشاكل حجز المواعيد">مشاكل حجز المواعيد</option>
+            <option value="التعليقات العامة / غير المصنفة">التعليقات العامة / غير المصنفة</option>
+        </select>
+    </div>
+
+    <div style="text-align:center; margin-top:30px;">
+        <button onclick="submitAnnotation()" style="background:#28a745; color:white; padding:16px 40px; font-size:1.4rem; margin:10px;">
+            إرسال التسمية و تحميل تقييم جديد
+        </button>
+        <button onclick="skipReview()" style="background:#dc3545; color:white; padding:16px 40px; font-size:1.4rem; margin:10px;">
+            تخطي هذا التقييم (صعب / غير واضح)
+        </button>
+    </div>
+
+    <div id="status"></div>
+</div>
+
+<script>
+let currentId = "";
+let currentText = "";
+let totalAnnotated = 0;
+const statusDiv = document.getElementById("status");
+
+function updateCounter() {
+    const earnings = totalAnnotated * 0.025;
+    document.getElementById("counter-text").innerHTML = `
+        تم تسمية <strong style="color:#0d6efd">${totalAnnotated}</strong> تقييم →
+        ربحت حتى الآن: <strong style="color:green">$${earnings.toFixed(3)}</strong>
+    `;
+}
+
+function updateProgressBar() {
+    fetch('/get-progress')
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('progress-bar').style.width = data.percentage + '%';
+            document.getElementById('progress-percentage').textContent = data.percentage + '%';
+            document.getElementById('stat-total').textContent = data.total.toLocaleString();
+            document.getElementById('stat-annotated').textContent = data.annotated.toLocaleString();
+            document.getElementById('stat-remaining').textContent = data.remaining.toLocaleString();
+        })
+        .catch(err => console.error('Error updating progress:', err));
+}
+
+window.onload = function() {
+    const saved = localStorage.getItem("annotatorName") || "";
+    document.getElementById("annotator").value = saved;
+
+    if (saved) {
+        fetch(`/get-count?annotator=${encodeURIComponent(saved)}`)
+            .then(r => r.json())
+            .then(data => {
+                totalAnnotated = data.count || 0;
+                updateCounter();
+            })
+            .catch(() => updateCounter());
+    } else {
+        updateCounter();
+    }
+
+    updateProgressBar();
+    loadReview();
+};
+
+document.getElementById("annotator").addEventListener("input", function() {
+    const newName = this.value.trim() || "anonymous";
+    localStorage.setItem("annotatorName", newName);
+    fetch(`/get-count?annotator=${encodeURIComponent(newName)}`)
+        .then(r => r.json())
+        .then(data => {
+            totalAnnotated = data.count || 0;
+            updateCounter();
+        });
+});
+
+function loadReview() {
+    statusDiv.innerHTML = "جاري التحميل…";
+    fetch("/get-review")
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === "finished") {
+                statusDiv.innerHTML = "<h2 style='color:green'>تم الانتهاء من جميع التقييمات!</h2>";
+                return;
+            }
+            currentId = data.id;
+            currentText = data.text;
+            document.getElementById("review-text").innerText = data.text;
+            statusDiv.innerHTML = "تم التحميل ✓ اختر التسميات ثم اضغط (إرسال التسمية فقط)";
+        })
+        .catch(() => {
+            statusDiv.innerHTML = "خطأ في الاتصال، جاري المحاولة مجدداً…";
+            setTimeout(loadReview, 2000);
+        });
+}
+
+function submitAnnotation() {
+    const annotator = document.getElementById("annotator").value.trim() || "anonymous";
+    const sentiment = document.getElementById("sentiment").value;
+    const dialect = document.getElementById("dialect").value;
+    const topic = document.getElementById("topic").value;
+
+    if (!sentiment || !dialect || !topic) {
+        alert("يرجى اختيار الثلاث خيارات أولاً");
+        return;
+    }
+
+    // ✅ Check if text is empty (race condition protection)
+    if (!currentText || currentText.trim() === "") {
+        alert("⚠️ هذا التقييم فارغ أو تم تسميته بالفعل من قبل مستخدم آخر. سيتم تحميل تقييم جديد.");
+        document.getElementById("sentiment").value = "";
+        document.getElementById("dialect").value = "";
+        document.getElementById("topic").value = "";
+        loadReview();
+        return;
+    }
+
+    statusDiv.innerHTML = "⏳ جاري الحفظ...";
+
+    fetch("/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            id: currentId,
+            text: currentText,
+            sentiment,
+            dialect,
+            topic,
+            annotator
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === "error") {
+            // ✅ Handle race condition or empty text error
+            alert("⚠️ " + data.message + "\n\nسيتم تحميل تقييم جديد.");
+            document.getElementById("sentiment").value = "";
+            document.getElementById("dialect").value = "";
+            document.getElementById("topic").value = "";
+            loadReview();
+            return;
+        }
+
+        if (data.status !== "success") {
+            throw new Error("Save failed");
+        }
+
+        totalAnnotated += 1;
+        updateCounter();
+        updateProgressBar();
+
+        document.getElementById("sentiment").value = "";
+        document.getElementById("dialect").value = "";
+        document.getElementById("topic").value = "";
+
+        statusDiv.innerHTML = "<strong style='color:green'>✓ تم الحفظ بنجاح</strong> جاري تحميل تقييم جديد...";
+        setTimeout(loadReview, 400);
+    })
+    .catch(() => {
+        statusDiv.innerHTML = "<strong style='color:red'>✗ فشل الحفظ، حاول مرة أخرى</strong>";
+    });
+}
+
+function skipReview() {
+    if (confirm("هل تريد تخطي هذا التقييم؟ سيتم تحميل تقييم جديد دون حفظ أي تسمية.")) {
+        statusDiv.innerHTML = "<strong style='color:#dc3545'>تم التخطي ✓ جاري تحميل تقييم جديد...</strong>";
+        document.getElementById("sentiment").value = "";
+        document.getElementById("dialect").value = "";
+        document.getElementById("topic").value = "";
+        loadReview();
+    }
+}
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="ar" dir="rtl">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
+<!--    <title>منصّة وسم مراجعات تطبيقات الصحة - السعودية</title>-->
+<!--    <style>-->
+<!--        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f8f9fa; padding: 20px; }-->
+<!--        .container { max-width: 960px; margin: auto; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }-->
+<!--        h1 { text-align: center; color: #0d6efd; }-->
+<!--        .review { background: #f0f8ff; padding: 30px; border-radius: 15px; margin: 30px 0; font-size: 1.5rem; line-height: 1.8; border: 2px solid #ddd; }-->
+<!--        .form-group { margin: 25px 0; text-align: right; }-->
+<!--        label { font-weight: bold; font-size: 1.3rem; display: block; margin-bottom: 10px; }-->
+<!--        select, input[type="text"] { width: 100%; padding: 14px; font-size: 1.2rem; border-radius: 10px; border: 1px solid #ccc; }-->
+<!--        button { padding: 16px 40px; font-size: 1.4rem; margin: 10px; border: none; border-radius: 12px; cursor: pointer; }-->
+<!--        #status { margin-top: 20px; font-size: 1.3rem; text-align: center; min-height: 50px; }-->
+<!--        .main-button { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; font-size: 1.6rem; padding: 20px 50px; box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3); transition: transform 0.2s; }-->
+<!--        .main-button:hover { transform: scale(1.05); }-->
+<!--        .main-button:active { transform: scale(0.98); }-->
+
+<!--        /* Progress Bar Styles */-->
+<!--        .progress-container {-->
+<!--            background: #fff;-->
+<!--            padding: 20px;-->
+<!--            border: 2px solid #0d6efd;-->
+<!--            border-radius: 15px;-->
+<!--            margin-bottom: 25px;-->
+<!--        }-->
+<!--        .progress-header {-->
+<!--            text-align: center;-->
+<!--            font-size: 1.3rem;-->
+<!--            margin-bottom: 15px;-->
+<!--            color: #333;-->
+<!--        }-->
+<!--        .progress-bar-wrapper {-->
+<!--            width: 100%;-->
+<!--            height: 40px;-->
+<!--            background: #e9ecef;-->
+<!--            border-radius: 20px;-->
+<!--            overflow: hidden;-->
+<!--            position: relative;-->
+<!--            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);-->
+<!--        }-->
+<!--        .progress-bar-fill {-->
+<!--            height: 100%;-->
+<!--            background: linear-gradient(90deg, #0d6efd 0%, #0dcaf0 100%);-->
+<!--            border-radius: 20px;-->
+<!--            transition: width 0.5s ease;-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            justify-content: center;-->
+<!--            color: white;-->
+<!--            font-weight: bold;-->
+<!--            font-size: 1.1rem;-->
+<!--        }-->
+<!--        .progress-stats {-->
+<!--            display: flex;-->
+<!--            justify-content: space-around;-->
+<!--            margin-top: 15px;-->
+<!--            font-size: 1.1rem;-->
+<!--        }-->
+<!--        .progress-stat {-->
+<!--            text-align: center;-->
+<!--        }-->
+<!--        .progress-stat-value {-->
+<!--            font-size: 1.5rem;-->
+<!--            font-weight: bold;-->
+<!--            color: #0d6efd;-->
+<!--        }-->
+<!--        .progress-stat-label {-->
+<!--            color: #6c757d;-->
+<!--            font-size: 0.95rem;-->
+<!--        }-->
+<!--    </style>-->
+<!--</head>-->
+<!--<body>-->
+<!--<div class="container">-->
+<!--    <h1>منصّة وسم مراجعات تطبيقات الصحة - السعودية</h1>-->
+<!--    <p style="text-align:center; font-size:1.4rem;">كل <strong>5000 تقييم</strong> = <strong style="color:green">125 دولار</strong></p>-->
+
+<!--    &lt;!&ndash; Global Progress Bar &ndash;&gt;-->
+<!--    <div class="progress-container">-->
+<!--        <div class="progress-header">-->
+<!--            <strong>تقدم المشروع الإجمالي</strong>-->
+<!--        </div>-->
+<!--        <div class="progress-bar-wrapper">-->
+<!--            <div class="progress-bar-fill" id="progress-bar" style="width: 0%;">-->
+<!--                <span id="progress-percentage">0%</span>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--        <div class="progress-stats">-->
+<!--            <div class="progress-stat">-->
+<!--                <div class="progress-stat-value" id="stat-total">-&#45;&#45;</div>-->
+<!--                <div class="progress-stat-label">إجمالي التقييمات</div>-->
+<!--            </div>-->
+<!--            <div class="progress-stat">-->
+<!--                <div class="progress-stat-value" id="stat-annotated" style="color: #28a745;">-&#45;&#45;</div>-->
+<!--                <div class="progress-stat-label">تم تسميتها</div>-->
+<!--            </div>-->
+<!--            <div class="progress-stat">-->
+<!--                <div class="progress-stat-value" id="stat-remaining" style="color: #dc3545;">-&#45;&#45;</div>-->
+<!--                <div class="progress-stat-label">المتبقية</div>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    &lt;!&ndash; Personal Counter &ndash;&gt;-->
+<!--    <div id="counter-box" style="background:#e7f3ff; padding:25px; border:2px solid #0d6efd; border-radius:15px; text-align:center; font-size:1.8rem; margin-bottom:30px;">-->
+<!--        <strong id="counter-text">جاري تحميل تقدمك...</strong>-->
+<!--    </div>-->
+
+<!--    <div style="text-align:left; margin-bottom:20px;">-->
+<!--        <a href="/logout" style="margin-right:20px; color:#dc3545; text-decoration:underline;">تسجيل الخروج</a>-->
+<!--    </div>-->
+
+<!--    <div class="form-group">-->
+<!--        <label>اسمك أو معرف الدفع (مثل PayPal أو STC Pay):</label>-->
+<!--        <input type="text" id="annotator" placeholder="اكتب اسمك هنا" autocomplete="off">-->
+<!--    </div>-->
+
+<!--    <div class="review" id="review-text">جاري تحميل أول تقييم...</div>-->
+
+<!--    <div class="form-group">-->
+<!--        <label>1. المشاعر (Sentiment)</label>-->
+<!--        <select id="sentiment">-->
+<!--            <option value="">اختر...</option>-->
+<!--            <option value="positive">إيجابي</option>-->
+<!--            <option value="neutral">محايد</option>-->
+<!--            <option value="negative">سلبي</option>-->
+<!--        </select>-->
+<!--    </div>-->
+
+<!--    <div class="form-group">-->
+<!--        <label>2. تحديد اللهجة السعودية (Dialect)</label>-->
+<!--        <select id="dialect">-->
+<!--            <option value="">اختر...</option>-->
+<!--            <option value="حجازية">حجازية</option>-->
+<!--            <option value="نجدية">نجدية</option>-->
+<!--            <option value="جنوبية">جنوبية</option>-->
+<!--            <option value="شمالية">شمالية</option>-->
+<!--            <option value="شرقاوية">شرقاوية</option>-->
+<!--            <option value="فصحى مطوّرة (MSA)">فصحى مطوّرة (MSA)</option>-->
+<!--            <option value="عربية عامّة غير محددة اللهجة">عربية عامّة غير محددة اللهجة</option>-->
+<!--        </select>-->
+<!--    </div>-->
+
+<!--    <div class="form-group">-->
+<!--        <label>3. الموضوع الرئيسي (Topic)</label>-->
+<!--        <select id="topic">-->
+<!--            <option value="">اختر الموضوع الأنسب...</option>-->
+<!--            <option value="رضا عالي / ثناء إيجابي">رضا عالي / ثناء إيجابي</option>-->
+<!--            <option value="المشاكل التقنية في التطبيق">المشاكل التقنية في التطبيق</option>-->
+<!--            <option value="التعليقات الغاضبة / الانفعالية">التعليقات الغاضبة / الانفعالية</option>-->
+<!--            <option value="طلبات تحسين وأعطال بسيطة">طلبات تحسين وأعطال بسيطة</option>-->
+<!--            <option value="سلوك الموظفين والاطباء أو خدمات العملاء">سلوك الموظفين والاطباء أو خدمات العملاء</option>-->
+<!--            <option value="المدفوعات وبطاقات الخصومات الطبية">المدفوعات وبطاقات الخصومات الطبية</option>-->
+<!--            <option value="مشاكل المحتوى والخدمات الطبية">مشاكل المحتوى والخدمات الطبية</option>-->
+<!--            <option value="مشاكل حجز المواعيد">مشاكل حجز المواعيد</option>-->
+<!--            <option value="التعليقات العامة / غير المصنفة">التعليقات العامة / غير المصنفة</option>-->
+<!--        </select>-->
+<!--    </div>-->
+
+<!--    <div style="text-align:center; margin-top:30px;">-->
+<!--        <button onclick="submitAnnotation()" style="background:#28a745; color:white; padding:16px 40px; font-size:1.4rem; margin:10px;">-->
+<!--            إرسال التسمية و تحميل تقييم جديد-->
+<!--        </button>-->
+<!--        <button onclick="skipReview()" style="background:#dc3545; color:white; padding:16px 40px; font-size:1.4rem; margin:10px;">-->
+<!--            تخطي هذا التقييم (صعب / غير واضح)-->
+<!--        </button>-->
+<!--    </div>-->
+
+<!--    <div id="status"></div>-->
+<!--</div>-->
+
+<!--<script>-->
+<!--let currentId = "";-->
+<!--let currentText = "";-->
+<!--let totalAnnotated = 0;-->
+<!--const statusDiv = document.getElementById("status");-->
+
+<!--function updateCounter() {-->
+<!--    const earnings = totalAnnotated * 0.025;-->
+<!--    document.getElementById("counter-text").innerHTML = `-->
+<!--        تم تسمية <strong style="color:#0d6efd">${totalAnnotated}</strong> تقييم →-->
+<!--        ربحت حتى الآن: <strong style="color:green">$${earnings.toFixed(3)}</strong>-->
+<!--    `;-->
+<!--}-->
+
+<!--function updateProgressBar() {-->
+<!--    fetch('/get-progress')-->
+<!--        .then(r => r.json())-->
+<!--        .then(data => {-->
+<!--            document.getElementById('progress-bar').style.width = data.percentage + '%';-->
+<!--            document.getElementById('progress-percentage').textContent = data.percentage + '%';-->
+<!--            document.getElementById('stat-total').textContent = data.total.toLocaleString();-->
+<!--            document.getElementById('stat-annotated').textContent = data.annotated.toLocaleString();-->
+<!--            document.getElementById('stat-remaining').textContent = data.remaining.toLocaleString();-->
+<!--        })-->
+<!--        .catch(err => console.error('Error updating progress:', err));-->
+<!--}-->
+
+<!--window.onload = function() {-->
+<!--    const saved = localStorage.getItem("annotatorName") || "";-->
+<!--    document.getElementById("annotator").value = saved;-->
+
+<!--    if (saved) {-->
+<!--        fetch(`/get-count?annotator=${encodeURIComponent(saved)}`)-->
+<!--            .then(r => r.json())-->
+<!--            .then(data => {-->
+<!--                totalAnnotated = data.count || 0;-->
+<!--                updateCounter();-->
+<!--            })-->
+<!--            .catch(() => updateCounter());-->
+<!--    } else {-->
+<!--        updateCounter();-->
+<!--    }-->
+
+<!--    updateProgressBar();-->
+<!--    loadReview();-->
+<!--};-->
+
+<!--document.getElementById("annotator").addEventListener("input", function() {-->
+<!--    const newName = this.value.trim() || "anonymous";-->
+<!--    localStorage.setItem("annotatorName", newName);-->
+<!--    fetch(`/get-count?annotator=${encodeURIComponent(newName)}`)-->
+<!--        .then(r => r.json())-->
+<!--        .then(data => {-->
+<!--            totalAnnotated = data.count || 0;-->
+<!--            updateCounter();-->
+<!--        });-->
+<!--});-->
+
+<!--function loadReview() {-->
+<!--    statusDiv.innerHTML = "جاري التحميل…";-->
+<!--    fetch("/get-review")-->
+<!--        .then(r => r.json())-->
+<!--        .then(data => {-->
+<!--            if (data.status === "finished") {-->
+<!--                statusDiv.innerHTML = "<h2 style='color:green'>تم الانتهاء من جميع التقييمات!</h2>";-->
+<!--                return;-->
+<!--            }-->
+<!--            currentId = data.id;-->
+<!--            currentText = data.text;-->
+<!--            document.getElementById("review-text").innerText = data.text;-->
+<!--            statusDiv.innerHTML = "تم التحميل ✓ اختر التسميات ثم اضغط (إرسال التسمية فقط)";-->
+<!--        })-->
+<!--        .catch(() => {-->
+<!--            statusDiv.innerHTML = "خطأ في الاتصال، جاري المحاولة مجدداً…";-->
+<!--            setTimeout(loadReview, 2000);-->
+<!--        });-->
+<!--}-->
+
+<!--function submitAnnotation() {-->
+<!--    const annotator = document.getElementById("annotator").value.trim() || "anonymous";-->
+<!--    const sentiment = document.getElementById("sentiment").value;-->
+<!--    const dialect = document.getElementById("dialect").value;-->
+<!--    const topic = document.getElementById("topic").value;-->
+
+<!--    if (!sentiment || !dialect || !topic) {-->
+<!--        alert("يرجى اختيار الثلاث خيارات أولاً");-->
+<!--        return;-->
+<!--    }-->
+
+<!--    statusDiv.innerHTML = "⏳ جاري الحفظ...";-->
+
+<!--    fetch("/submit", {-->
+<!--        method: "POST",-->
+<!--        headers: { "Content-Type": "application/json" },-->
+<!--        body: JSON.stringify({-->
+<!--            id: currentId,-->
+<!--            text: currentText,-->
+<!--            sentiment,-->
+<!--            dialect,-->
+<!--            topic,-->
+<!--            annotator-->
+<!--        })-->
+<!--    })-->
+<!--    .then(r => r.json())-->
+<!--    .then(data => {-->
+<!--        if (data.status !== "success") {-->
+<!--            throw new Error("Save failed");-->
+<!--        }-->
+
+<!--        totalAnnotated += 1;-->
+<!--        updateCounter();-->
+<!--        updateProgressBar(); // Update global progress-->
+
+<!--        document.getElementById("sentiment").value = "";-->
+<!--        document.getElementById("dialect").value = "";-->
+<!--        document.getElementById("topic").value = "";-->
+
+<!--        statusDiv.innerHTML = "<strong style='color:green'>✓ تم الحفظ بنجاح</strong> جاري تحميل تقييم جديد...";-->
+<!--        setTimeout(loadReview, 400);-->
+<!--    })-->
+<!--    .catch(() => {-->
+<!--        statusDiv.innerHTML = "<strong style='color:red'>✗ فشل الحفظ، حاول مرة أخرى</strong>";-->
+<!--    });-->
+<!--}-->
+
+<!--function skipReview() {-->
+<!--    if (confirm("هل تريد تخطي هذا التقييم؟ سيتم تحميل تقييم جديد دون حفظ أي تسمية.")) {-->
+<!--        statusDiv.innerHTML = "<strong style='color:#dc3545'>تم التخطي ✓ جاري تحميل تقييم جديد...</strong>";-->
+<!--        document.getElementById("sentiment").value = "";-->
+<!--        document.getElementById("dialect").value = "";-->
+<!--        document.getElementById("topic").value = "";-->
+<!--        loadReview();-->
+<!--    }-->
+<!--}-->
+<!--</script>-->
+<!--</body>-->
+<!--</html>-->
